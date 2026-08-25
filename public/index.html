@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">HTML Creator - Bot Deployer</title>
+    <style>
+        :root {
+            --bg-color: #030712;
+            --card-bg: #071526;
+            --accent-color: #00f2fe;
+            --text-color: #ffffff;
+            --input-bg: #0a192f;
+            --border-color: #1e3a5f;
+            --btn-glow: rgba(0, 242, 254, 0.3);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; transition: all 0.3s ease; }
+        body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+        .top-nav { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 10px 15px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 15px; }
+        .logo-circle { width: 45px; height: 45px; border-radius: 14px; background: #111115; display: flex; justify-content: center; align-items: center; font-weight: 800; font-size: 20px; color: #fff; border: 2px solid var(--accent-color); cursor: pointer; }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-btn { background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); padding: 6px 10px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; }
+        .container { width: 100%; max-width: 420px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 24px; padding: 25px; }
+        .title { text-align: center; font-size: 24px; font-weight: 800; color: var(--accent-color); }
+        .subtitle { text-align: center; font-size: 12px; color: #8a99ad; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; color: #8a99ad; margin-bottom: 6px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; color: #fff; outline: none; font-size: 13px; }
+        .btn-submit { width: 100%; padding: 12px; background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+        .btn-submit:hover { background: var(--accent-color); color: #000; }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="logo-circle">&lt;</div>
+        <div class="nav-links">
+            <a href="https://youtube.com" target="_blank" class="nav-btn">YouTube</a>
+            <a href="https://t.me" target="_blank" class="nav-btn">Telegram</a>
+        </div>
+    </div>
+    <div class="container">
+        <h1 class="title" id="siteTitle">HTML Creator</h1>
+        <p class="subtitle">Deploy your Telegram AI Bot instantly</p>
+        <form id="deployForm" onsubmit="handleDeploy(event)">
+            <div class="form-group">
+                <label>BOT NAME (বটের নাম)</label>
+                <input type="text" id="botName" placeholder="যেমন: My AI Bot" required>
+            </div>
+            <div class="form-group">
+                <label>SYSTEM DESCRIPTION (বট কি কাজ করবে)</label>
+                <textarea id="systemPrompt" rows="3" placeholder="যেমন: তুমি একজন হেল্পফুল অ্যাসিস্ট্যান্ট।" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>TELEGRAM BOT API KEY</label>
+                <input type="password" id="telegramToken" placeholder="BotFather Token" required>
+            </div>
+            <div class="form-group">
+                <label>GOOGLE GEMINI API KEY</label>
+                <input type="password" id="geminiKey" placeholder="Gemini API Key" required>
+            </div>
+            <button type="submit" class="btn-submit">Deploy Bot</button>
+        </form>
+    </div>
+    <script>
+        async function handleDeploy(e) {
+            e.preventDefault();
+            const submitBtn = e.target.querySelector('.btn-submit');
+            submitBtn.innerText = 'Creating Bot...';
+            submitBtn.disabled = true;
+
+            const payload = {
+                botName: document.getElementById('botName').value,
+                systemPrompt: document.getElementById('systemPrompt').value,
+                telegramToken: document.getElementById('telegramToken').value,
+                geminiKey: document.getElementById('geminiKey').value
+            };
+
+            try {
+                const res = await fetch('/api/deploy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                alert(result.message);
+            } catch (err) {
+                alert('সার্ভারে সমস্যা হয়েছে!');
+            } finally {
+                submitBtn.innerText = 'Deploy Bot';
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
